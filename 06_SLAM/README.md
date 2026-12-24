@@ -1,6 +1,6 @@
 # 06. TurtleBot3 SLAM 실습
 
-> FuelLogic | ROS 2 Humble | Ubuntu 22.04 LTS
+> FuelLogic | ROS 2 Humble | Ubuntu 22.04 LTS1
 
 ## 1. SLAM이란?
 
