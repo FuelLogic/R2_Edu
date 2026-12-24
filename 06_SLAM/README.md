@@ -57,7 +57,7 @@ if [ -f ~/turtlebot3_ws/install/setup.bash ]; then
     source ~/turtlebot3_ws/install/setup.bash
 fi
 export ROS_DOMAIN_ID=30
-export TURTLEBOT3_MODEL=burger
+export TURTLEBOT3_MODEL=waffle
 ```
 
 > 워크스페이스 이름이 다르다면 `~/turtlebot3_ws`를 자신의 경로로 변경하세요. 위 설정은 각 단계의 명령어에도 포함되어 있습니다.
@@ -85,7 +85,7 @@ if [ -f ~/turtlebot3_ws/install/setup.bash ]; then
     source ~/turtlebot3_ws/install/setup.bash
 fi
 export ROS_DOMAIN_ID=30
-export TURTLEBOT3_MODEL=burger
+export TURTLEBOT3_MODEL=waffle
 ros2 launch turtlebot3_bringup robot.launch.py
 ```
 
@@ -105,7 +105,7 @@ if [ -f ~/turtlebot3_ws/install/setup.bash ]; then
     source ~/turtlebot3_ws/install/setup.bash
 fi
 export ROS_DOMAIN_ID=30
-export TURTLEBOT3_MODEL=burger
+export TURTLEBOT3_MODEL=waffle
 
 ros2 topic list
 ```
@@ -161,19 +161,38 @@ RViz2가 열리지 않는다면 새 터미널에서 같은 ROS 환경을 설정�
 ![TurtleBot3 지도생성](./images/create_map.jpg)
 
 새 터미널을 열고 키보드 제어 노드를 실행합니다.
+## 실습 전 환경 설정
+
+ROS 2 및 TurtleBot3 환경이 `~/.bashrc`에 설정되어 있다면 아래 과정은 생략합니다.
+
+만약 `ros2` 명령어가 실행되지 않거나 TurtleBot3 패키지를 찾을 수 없는 경우, 다음 명령어를 실행하여 환경을 불러옵니다.
 
 ```bash
 source /opt/ros/humble/setup.bash
-if [ -f ~/turtlebot3_ws/install/setup.bash ]; then
-    source ~/turtlebot3_ws/install/setup.bash
-fi
-export ROS_DOMAIN_ID=30
-export TURTLEBOT3_MODEL=burger
+source ~/turtlebot3_ws/install/setup.bash
 ```
 
+> 워크스페이스 경로가 다른 경우 자신의 환경에 맞게 수정합니다.
+
+Raspberry Pi와 노트북의 `ROS_DOMAIN_ID`는 동일하게 설정해야 합니다.
+
 ```bash
+export ROS_DOMAIN_ID=30
+```
+
+## 키보드를 이용한 로봇 제어
+
+**실행 위치: Remote PC (노트북)**
+
+새 터미널을 열고 키보드 제어 노드를 실행합니다.
+
+```bash
+export TURTLEBOT3_MODEL=waffle
 ros2 run turtlebot3_teleop teleop_keyboard
 ```
+
+> 명령어가 정상적으로 실행되지 않는 경우, 상단의 '실습 전 환경 설정'을 확인합니다.
+
 
 키보드 조작 방법은 다음과 같습니다.
 
