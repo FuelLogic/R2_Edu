@@ -2,7 +2,7 @@
 
 **FuelLogic(퓰로직) | ROS 2 자율주행 로봇 실습 교육**
 
-실제 TurtleBot3를 사용하기 전에 가상 공간에서 로봇 구동, 센서 데이터, 지도 생성(SLAM), 위치 추정 및 자율주행(Navigation)을 실습합니다.
+실제 TurtleBot3를 사용하기 전에 Gazebo 가상 환경에서 로봇을 구동하고 센서 데이터를 확인하며 RViz2로 시각화합니다. Fake Node를 활용한 가상 모델 구동까지 실습합니다.
 
 ## 실습 환경
 
@@ -13,8 +13,6 @@
 | 시뮬레이터 | Gazebo (Humble용 TurtleBot3 시뮬레이션) |
 | 시각화 | RViz2 |
 | 로봇 모델 | TurtleBot3 Burger / Waffle / Waffle Pi |
-| SLAM | Cartographer |
-| Navigation | Nav2 (Navigation2) |
 
 > 이번 챕터의 모든 명령어는 **노트북(Remote PC)** 에서 실행합니다. 실제 TurtleBot3나 Raspberry Pi를 실행할 필요가 없습니다. 실습 중 실제 로봇에 제어 명령이 전달되지 않도록 실제 로봇의 Bringup은 종료하고 시뮬레이션 전용 ROS 2 통신 환경을 사용합니다.
 
@@ -25,10 +23,8 @@
 1. [TurtleBot3 시뮬레이션 패키지 설치](#1-turtlebot3-시뮬레이션-패키지-설치)
 2. [Gazebo 시뮬레이션 실행](#2-gazebo-시뮬레이션-실행)
 3. [키보드 제어 및 센서 데이터 확인](#3-키보드-제어-및-센서-데이터-확인)
-4. [SLAM 시뮬레이션 및 지도 저장](#4-slam-시뮬레이션-및-지도-저장)
-5. [Navigation 시뮬레이션](#5-navigation-시뮬레이션)
-6. [Fake Node 시뮬레이션](#6-fake-node-시뮬레이션)
-7. [문제 해결](#7-문제-해결)
+4. [Fake Node 시뮬레이션](#4-fake-node-시뮬레이션)
+5. [문제 해결](#5-문제-해결)
 
 ---
 
@@ -43,7 +39,7 @@ source /opt/ros/humble/setup.bash
 sudo apt update
 ```
 
-Gazebo Classic 기반 Humble 패키지, 지도 생성 및 자율주행 의존성을 설치합니다.
+Gazebo Classic 기반 Humble 패키지와 TurtleBot3 전체 Workspace 빌드에 필요한 의존성을 설치합니다. Cartographer 및 Navigation2는 다음 챕터에서도 사용합니다.
 
 ```bash
 sudo apt install -y git python3-colcon-common-extensions python3-rosdep
@@ -166,7 +162,7 @@ ros2 launch turtlebot3_gazebo empty_world.launch.py
 
 ### 2.2 TurtleBot3 World
 
-장애물이 배치된 환경입니다. SLAM 및 Navigation 실습에서 사용할 기본 환경입니다.
+장애물이 배치된 환경입니다. 다음 챕터인 [06_SLAM_Navi](../06_SLAM_Navi/README.md)에서도 사용할 기본 환경입니다.
 
 **터미널 1**
 
@@ -330,7 +326,7 @@ RViz2에서 로봇 모델과 LiDAR 데이터를 확인합니다. 필요한 표�
 | Odometry | 로봇 위치 및 이동 추정 |
 | Image | 카메라 영상 (지원 모델 및 토픽이 존재하는 경우) |
 
-SLAM을 실행하기 전에는 Fixed Frame을 `odom`으로 설정할 수 있습니다. SLAM 또는 Nav2의 `map` 좌표계가 생성되면 `map`을 사용합니다. LaserScan의 Topic은 `/scan`으로 설정합니다.
+Fixed Frame을 `odom`으로 설정하고 LaserScan의 Topic은 `/scan`으로 설정합니다. 지도 좌표계는 다음 챕터에서 다룹니다.
 
 > **Gazebo와 RViz2의 차이:** Gazebo는 가상의 로봇 및 물리 환경을 실행합니다. RViz2는 ROS 2에서 전달받은 로봇 상태와 데이터를 시각화하는 도구이며 자체적으로 물리 환경을 시뮬레이션하지 않습니다.
 
@@ -353,238 +349,15 @@ ros2 run turtlebot3_gazebo turtlebot3_drive
 
 ---
 
-## 4. SLAM 시뮬레이션 및 지도 저장
-
-Navigation을 수행하려면 현재 시뮬레이션 환경과 일치하는 지도가 필요합니다. 이미 같은 World에서 생성한 지도가 있다면 이 단계를 건너뛸 수 있습니다.
-
-SLAM(Simultaneous Localization and Mapping)은 센서 정보를 사용해 로봇의 위치를 추정하면서 주변 공간의 지도를 만드는 기술입니다.
-
-### 4.1 Gazebo 실행
-
-**터미널 1 — Gazebo**
-
-```bash
-source ~/turtlebot3_ws/install/setup.bash
-export ROS_LOCALHOST_ONLY=1
-export TURTLEBOT3_MODEL=waffle
-ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
-```
-
-같은 Gazebo World가 이미 실행 중이면 다시 실행하지 않습니다.
-
-### 4.2 Cartographer 실행
-
-**터미널 2 — SLAM**
-
-```bash
-source ~/turtlebot3_ws/install/setup.bash
-export ROS_LOCALHOST_ONLY=1
-export TURTLEBOT3_MODEL=waffle
-ros2 launch turtlebot3_cartographer cartographer.launch.py use_sim_time:=True
-```
-
-Cartographer가 LiDAR, 좌표 변환 등의 정보를 이용하여 지도를 생성합니다. RViz2에서 지도 생성 상태를 확인합니다.
-
-### 4.3 키보드로 로봇을 주행하며 지도 생성
-
-**터미널 3 — Teleoperation**
-
-```bash
-source ~/turtlebot3_ws/install/setup.bash
-export ROS_LOCALHOST_ONLY=1
-export TURTLEBOT3_MODEL=waffle
-ros2 run turtlebot3_teleop teleop_keyboard
-```
-
-로봇을 천천히 움직여 벽과 장애물의 주변 공간을 탐색합니다. 급격한 회전이나 빠른 이동은 피합니다.
-
-### 4.4 지도 저장
-
-지도 생성이 완료되면 로봇을 정지시키고 SLAM 노드를 실행한 상태에서 새 터미널을 엽니다.
-
-**터미널 4 — 지도 저장**
-
-```bash
-source ~/turtlebot3_ws/install/setup.bash
-export ROS_LOCALHOST_ONLY=1
-mkdir -p ~/maps
-ros2 run nav2_map_server map_saver_cli -f ~/maps/tb3_world --ros-args -p use_sim_time:=true
-```
-
-### 4.5 저장한 지도 확인
-
-```bash
-ls -l ~/maps/tb3_world.*
-cat ~/maps/tb3_world.yaml
-```
-
-생성 파일:
-
-```text
-~/maps/
-├── tb3_world.pgm
-└── tb3_world.yaml
-```
-
-| 파일 | 설명 |
-| --- | --- |
-| PGM | 2D 점유격자 지도 이미지 |
-| YAML | 지도 이미지 경로, 해상도, 원점 등의 설정 |
-
-이미지 파일을 확인합니다.
-
-```bash
-xdg-open ~/maps/tb3_world.pgm
-```
-
-일반적으로 흰색은 이동 가능한 공간, 검은색은 장애물, 회색은 탐색되지 않은 공간을 나타냅니다.
-
-> 지도 이름 및 저장 경로는 자유롭게 지정할 수 있습니다. Navigation 실행 시 반드시 실제 저장한 YAML 파일을 지정합니다. World에서 만든 지도를 House에서 사용하면 안 됩니다.
-
----
-
-## 5. Navigation 시뮬레이션
-
-Navigation2(Nav2)는 지도를 기반으로 로봇의 현재 위치를 추정하고, 목표 위치까지 이동할 경로를 생성하며 장애물을 회피하도록 제어하는 ROS 2 자율주행 프레임워크입니다.
-
-```mermaid
-flowchart LR
-    A[저장한 지도] --> C[AMCL 위치 추정]
-    B[LiDAR 및 Odometry] --> C
-    C --> E[경로 계획 및 제어]
-    D[목표 지점] --> E
-    B --> F[Costmap]
-    F --> E
-    E --> G["/cmd_vel"]
-    G --> H[Gazebo 로봇]
-```
-
-### 5.1 시뮬레이션 실행
-
-먼저 SLAM, 키보드 제어, 장애물 회피 및 이전 RViz2 실행을 종료합니다. 기존 Gazebo를 종료한 뒤 같은 환경을 다시 실행해도 됩니다.
-
-**터미널 1 — Gazebo**
-
-```bash
-source ~/turtlebot3_ws/install/setup.bash
-export ROS_LOCALHOST_ONLY=1
-export TURTLEBOT3_MODEL=waffle
-ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
-```
-
-### 5.2 Navigation 노드 실행
-
-**터미널 2 — Navigation2**
-
-```bash
-source ~/turtlebot3_ws/install/setup.bash
-export ROS_LOCALHOST_ONLY=1
-export TURTLEBOT3_MODEL=waffle
-ros2 launch turtlebot3_navigation2 navigation2.launch.py use_sim_time:=True map:=$HOME/maps/tb3_world.yaml
-```
-
-이미 다른 경로에 지도 파일을 저장했다면 `map:=` 뒤에 해당 YAML 경로를 넣습니다. 예를 들어 원본 자료처럼 홈 폴더에 `map.yaml`을 저장한 경우:
-
-```bash
-ros2 launch turtlebot3_navigation2 navigation2.launch.py use_sim_time:=True map:=$HOME/map.yaml
-```
-
-> 위 두 명령어 중 자신의 지도 경로와 일치하는 명령어 하나만 실행합니다.
-
-- `TURTLEBOT3_MODEL`: Gazebo와 Navigation에 사용하는 로봇 모델
-- `use_sim_time:=True`: 실제 시계 대신 Gazebo의 시뮬레이션 시간 사용
-- `map:=`: Navigation에서 사용할 지도 YAML 경로
-
-### 5.3 초기 자세 추정 (Estimate Initial Pose)
-
-AMCL은 지도와 LiDAR 측정값 등을 이용하여 로봇의 위치 및 방향을 추정합니다. 초기 위치 및 방향을 지정해야 위치 추정을 시작할 수 있습니다.
-
-1. RViz2 상단의 **2D Pose Estimate** 버튼을 선택합니다.
-2. Gazebo에 있는 로봇의 실제 가상 위치와 비슷한 지도상의 지점을 클릭합니다.
-3. 마우스를 드래그해 로봇이 바라보는 방향을 지정합니다.
-4. 지도와 LiDAR 측정 결과가 잘 일치하는지 확인합니다.
-
-초기에 화면에 분포된 작은 화살표 또는 입자는 가능한 로봇 위치의 확률 분포를 나타냅니다.
-
-### 5.4 로봇 위치 추정 확인 (선택)
-
-초기 위치를 지정한 후 필요하면 로봇을 조금 움직여 위치 추정이 수렴하는지 확인합니다.
-
-**터미널 3 — Teleoperation**
-
-```bash
-source ~/turtlebot3_ws/install/setup.bash
-export ROS_LOCALHOST_ONLY=1
-export TURTLEBOT3_MODEL=waffle
-ros2 run turtlebot3_teleop teleop_keyboard
-```
-
-로봇을 천천히 전진시키거나 회전시킵니다. RViz2에서 이전보다 위치 추정 입자가 좁은 범위로 모이고 LiDAR 데이터가 지도와 일치하는지 확인합니다.
-
-> 목표 지점 주행을 시작하기 전 키보드 제어를 정지하고 `Ctrl + C`로 종료합니다. Nav2와 키보드 제어가 동시에 속도 명령을 발행하지 않도록 합니다.
-
-### 5.5 Costmap 확인
-
-RViz2에 나타나는 Costmap은 로봇이 통과할 공간의 이동 비용을 표시합니다.
-
-| 구분 | 의미 |
-| --- | --- |
-| Global Costmap | 전체 지도에서 목표점까지의 경로 계획에 사용 |
-| Local Costmap | 로봇 주변의 장애물 및 주행 제어에 사용 |
-| Inflation | 장애물 주변에 여유 공간을 확보하도록 비용을 증가시키는 영역 |
-
-지도에 없는 장애물이 센서에 감지되면 설정된 Costmap 레이어가 이를 반영할 수 있습니다.
-
-### 5.6 목표 지점 설정 (Navigation Goal)
-
-1. RViz2 상단의 **Nav2 Goal** 또는 **Navigation Goal** 버튼을 선택합니다.
-2. 이동 가능한 지도상의 지점을 클릭합니다.
-3. 마우스를 드래그하여 도착 지점의 방향을 설정합니다.
-4. 생성된 경로 및 로봇의 자율주행을 확인합니다.
-
-확인할 내용:
-
-- 목표 지점까지의 경로가 생성되는가?
-- 로봇이 벽과 장애물을 피해서 이동하는가?
-- 목표 지점에 도착한 후 정지하는가?
-- 설정한 최종 방향으로 회전하는가?
-
-### 5.7 자율주행 관련 데이터 확인
-
-새 터미널에서 환경을 설정합니다.
-
-```bash
-source ~/turtlebot3_ws/install/setup.bash
-export ROS_LOCALHOST_ONLY=1
-```
-
-```bash
-ros2 topic list | grep -E "map|costmap|plan|cmd_vel"
-```
-
-주행 중 속도 명령을 확인할 수 있습니다.
-
-```bash
-ros2 topic echo /cmd_vel
-```
-
-자율주행 액션 확인:
-
-```bash
-ros2 action info /navigate_to_pose
-```
-
----
-
-## 6. Fake Node 시뮬레이션
+## 4. Fake Node 시뮬레이션
 
 Fake Node는 Gazebo 물리 시뮬레이터 없이 ROS 2의 가상 TurtleBot3 모델을 구동할 수 있는 간단한 시뮬레이션 노드입니다.
 
 센서 모의 없이 기본 로봇 모델, 이동 명령, odometry 및 TF 관계를 테스트할 때 사용합니다.
 
-### 6.1 Fake Node 실행
+### 4.1 Fake Node 실행
 
-이전에 실행한 Gazebo, SLAM, Navigation, RViz2 및 Teleoperation을 모두 종료합니다.
+이전에 실행한 Gazebo, RViz2, Teleoperation 및 장애물 회피 노드를 모두 종료합니다.
 
 **터미널 1**
 
@@ -597,7 +370,7 @@ ros2 launch turtlebot3_fake_node turtlebot3_fake_node.launch.py
 
 RViz2에서 가상 로봇 모델을 확인합니다.
 
-### 6.2 키보드 제어
+### 4.2 키보드 제어
 
 **터미널 2**
 
@@ -610,7 +383,7 @@ ros2 run turtlebot3_teleop teleop_keyboard
 
 로봇을 움직이고 RViz2에 나타난 이동 경로를 확인합니다.
 
-### 6.3 Gazebo와 Fake Node 비교
+### 4.3 Gazebo와 Fake Node 비교
 
 | 항목 | Gazebo | Fake Node |
 | --- | --- | --- |
@@ -624,9 +397,9 @@ ros2 run turtlebot3_teleop teleop_keyboard
 
 ---
 
-## 7. 문제 해결
+## 5. 문제 해결
 
-### 7.1 turtlebot3_gazebo 패키지를 찾을 수 없는 경우
+### 5.1 turtlebot3_gazebo 패키지를 찾을 수 없는 경우
 
 ```bash
 source ~/turtlebot3_ws/install/setup.bash
@@ -635,7 +408,7 @@ ros2 pkg prefix turtlebot3_gazebo
 
 패키지가 없다면 1장의 설치 및 빌드 순서를 확인합니다.
 
-### 7.2 gazebo_ros 패키지를 찾을 수 없는 경우
+### 5.2 gazebo_ros 패키지를 찾을 수 없는 경우
 
 이 자료에서 사용하는 Gazebo Classic 기반 Humble 환경이라면:
 
@@ -646,7 +419,7 @@ source /opt/ros/humble/setup.bash
 ros2 pkg prefix gazebo_ros
 ```
 
-### 7.3 로봇이 움직이지 않는 경우
+### 5.3 로봇이 움직이지 않는 경우
 
 - Teleoperation 터미널이 활성화되어 있는지 확인합니다.
 - 모든 터미널에서 동일한 로봇 모델을 설정했는지 확인합니다.
@@ -659,7 +432,7 @@ ros2 topic info /cmd_vel
 ros2 topic echo /cmd_vel
 ```
 
-### 7.4 RViz2에 LiDAR가 표시되지 않는 경우
+### 5.4 RViz2에 LiDAR가 표시되지 않는 경우
 
 ```bash
 ros2 topic info /scan --verbose
@@ -669,30 +442,6 @@ ros2 topic info /scan --verbose
 - Fixed Frame 및 TF 연결을 확인합니다.
 - 발행자의 QoS가 Best Effort인 경우 RViz2 LaserScan의 Reliability Policy를 Best Effort로 설정합니다.
 
-### 7.5 Navigation이 시작되지 않는 경우
-
-지도 파일을 확인합니다.
-
-```bash
-ls -l ~/maps/tb3_world.yaml ~/maps/tb3_world.pgm
-```
-
-시뮬레이션 시간과 좌표 변환을 확인합니다.
-
-```bash
-ros2 topic echo /clock
-```
-
-다른 터미널에서:
-
-```bash
-ros2 run tf2_ros tf2_echo map base_footprint
-```
-
-- 지도와 Gazebo 환경이 일치하는지 확인합니다.
-- 모든 관련 노드에서 시뮬레이션 시간을 사용하는지 확인합니다.
-- RViz2에서 초기 위치를 설정했는지 확인합니다.
-- 이전 SLAM 노드나 다른 속도 제어 노드가 실행 중이지 않은지 확인합니다.
 
 ---
 
@@ -704,19 +453,17 @@ ros2 run tf2_ros tf2_echo map base_footprint
 - [ ] LiDAR, Odometry, IMU 정보 확인
 - [ ] RViz2에서 로봇 및 센서 정보 시각화
 - [ ] (선택) 장애물 회피 주행
-- [ ] Cartographer SLAM 지도 생성 및 저장
-- [ ] Navigation2 초기 위치 지정 및 목표점 자율주행
 - [ ] Fake Node 시뮬레이션 실행
 
 ## 다음 실습
 
-시뮬레이션이 완료되면 실제 TurtleBot3에서 SBC Bringup, LiDAR 및 카메라 확인, SLAM, Navigation 실습으로 이어갑니다. YOLO 물체 인식, LiDAR 거리 기반 정지, LLM 연동은 별도의 응용 실습에서 진행할 수 있습니다.
+다음 챕터: [06_SLAM_Navi — SLAM 및 Navigation 시뮬레이션](../06_SLAM_Navi/README.md)
+
+05에서 구성한 TurtleBot3 Workspace와 Gazebo 환경을 그대로 사용하여 지도 생성, 위치 추정 및 자율주행을 실습합니다.
 
 ## 참고 자료
 
 - [ROBOTIS TurtleBot3 — PC Setup](https://emanual.robotis.com/docs/en/platform/turtlebot3/quick-start/)
 - [ROBOTIS TurtleBot3 — Gazebo Simulation](https://docs.robotis.com/docs/systems/turtlebot3/simulation/gazebo_simulation/)
-- [ROBOTIS TurtleBot3 — SLAM Simulation](https://emanual.robotis.com/docs/en/platform/turtlebot3/slam_simulation/)
-- [ROBOTIS TurtleBot3 — Navigation Simulation](https://emanual.robotis.com/docs/en/platform/turtlebot3/nav_simulation/)
 - [ROBOTIS TurtleBot3 — Fake Node Simulation](https://emanual.robotis.com/docs/en/platform/turtlebot3/fakenode_simulation/)
 - [TurtleBot3 Simulations GitHub (Humble)](https://github.com/ROBOTIS-GIT/turtlebot3_simulations/tree/humble)
