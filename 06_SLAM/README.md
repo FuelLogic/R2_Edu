@@ -1,6 +1,6 @@
 # 06. TurtleBot3 SLAM 실습
 
-> FuelLogic | ROS 2 Humble | Ubuntu 22.04 LTS1
+> FuelLogic | ROS 2 Humble | Ubuntu 22.04 LTS
 
 ## 1. SLAM이란?
 
@@ -343,8 +343,107 @@ ros2 pkg prefix --share turtlebot3_cartographer
 - [ ] `map.pgm` 및 `map.yaml`을 저장했다.
 - [ ] 지도에서 장애물, 이동 가능한 공간, 미탐색 공간을 구분할 수 있다.
 
+
+
+# 06. TurtleBot3 SLAM
+
+SLAM(Simultaneous Localization and Mapping)은 로봇이 자신의 위치를 추정하면서 주변 환경의 지도를 생성하는 기술입니다.
+
+이번 실습에서는 TurtleBot3와 Cartographer를 활용하여 지도를 생성하고 저장합니다.
+
+## 1. TurtleBot3 Bringup 실행
+
+**실행 위치: Raspberry Pi (TurtleBot3)**
+
+TurtleBot3의 모터 및 센서를 활성화합니다.
+
+```bash
+export TURTLEBOT3_MODEL=waffle
+ros2 launch turtlebot3_bringup robot.launch.py
+```
+
+## 2. SLAM 실행 및 지도 생성
+
+**실행 위치: 노트북 — 터미널 1**
+
+Cartographer를 실행하여 RViz2에서 지도를 확인합니다.
+
+```bash
+export TURTLEBOT3_MODEL=waffle
+ros2 launch turtlebot3_cartographer cartographer.launch.py
+```
+
+## 3. 키보드를 이용한 로봇 제어
+
+**실행 위치: 노트북 — 터미널 2**
+
+새로운 터미널을 열어 키보드 제어 노드를 실행합니다.
+
+```bash
+export TURTLEBOT3_MODEL=waffle
+ros2 run turtlebot3_teleop teleop_keyboard
+```
+
+### 키보드 조작 방법
+
+| 키 | 기능 |
+|---|---|
+| W | 전진 방향 속도 증가 |
+| X | 후진 방향 속도 증가 |
+| A | 좌회전 방향 각속도 증가 |
+| D | 우회전 방향 각속도 증가 |
+| S 또는 Space | 정지 |
+| Ctrl + C | 종료 |
+
+로봇을 천천히 이동시키면서 RViz2에서 지도가 생성되는 과정을 확인합니다.
+
+## 4. 지도 저장하기
+
+**실행 위치: 노트북 — 터미널 3**
+
+지도 생성이 완료되면 로봇을 정지하고, SLAM이 실행 중인 상태에서 다음 명령어를 입력합니다.
+
+```bash
+ros2 run nav2_map_server map_saver_cli -f ~/map
+```
+
+## 5. 저장된 지도 확인하기
+
+저장된 지도 파일을 확인합니다.
+
+```bash
+ls -lh ~/map.pgm ~/map.yaml
+```
+
+| 파일 | 설명 |
+|---|---|
+| map.pgm | 생성된 지도 이미지 |
+| map.yaml | 지도의 해상도, 원점 및 설정 정보 |
+
+### 지도 이미지 열기
+
+```bash
+xdg-open ~/map.pgm
+```
+
+### 지도 설정 정보 확인하기
+
+```bash
+cat ~/map.yaml
+```
+
+### 지도 색상의 의미
+
+- 흰색: 이동 가능한 공간
+- 검은색: 벽 및 장애물
+- 회색: 탐색하지 않은 영역
+
+저장된 지도는 다음 Navigation 실습에서 사용합니다.
+
+
 ## 참고 자료
 
 - [ROBOTIS 공식 TurtleBot3 SLAM 문서 (Humble 탭)](https://docs.robotis.com/docs/systems/turtlebot3/slam/)
 
 본 실습은 실제 TurtleBot3를 기준으로 구성하였습니다.
+
