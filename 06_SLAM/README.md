@@ -169,7 +169,9 @@ if [ -f ~/turtlebot3_ws/install/setup.bash ]; then
 fi
 export ROS_DOMAIN_ID=30
 export TURTLEBOT3_MODEL=burger
+```
 
+```bash
 ros2 run turtlebot3_teleop teleop_keyboard
 ```
 
