@@ -1,6 +1,6 @@
 # 06. TurtleBot3 SLAM 실습
 
-> FuelLogic | ROS 2 Humble | Ubuntu 22.04 LTS
+> FuelLogic | ROS2 Humble | Ubuntu 22.04 LTS
 
 ## 1. SLAM이란?
 
@@ -8,7 +8,7 @@ SLAM(Simultaneous Localization and Mapping)은 로봇이 처음 방문하는 공
 
 TurtleBot3는 LiDAR로 장애물까지의 거리를 측정하고, 바퀴의 회전 정보로 이동량을 계산합니다. Cartographer는 이러한 센서 정보와 좌표계 정보를 이용하여 2차원 지도를 생성합니다.
 
-| 정보 | ROS 2 토픽 | 역할 |
+| 정보 | ROS2 토픽 | 역할 |
 | --- | --- | --- |
 | LiDAR | `/scan` | 벽과 장애물까지의 거리 측정 |
 | Odometry | `/odom` | 바퀴 회전에 따른 이동량과 위치 추정 |
@@ -20,8 +20,8 @@ TurtleBot3는 LiDAR로 장애물까지의 거리를 측정하고, 바퀴의 회�
 
 ## 2. 실습 환경
 
-- Remote PC: Ubuntu 22.04, ROS 2 Humble (학생 PC)
-- TurtleBot3 SBC: Raspberry Pi, ROS 2 Humble
+- Remote PC: Ubuntu 22.04, ROS2 Humble (학생 PC)
+- TurtleBot3 SBC: Raspberry Pi, ROS2 Humble
 - SLAM 알고리즘: Cartographer 2D
 - 시각화 도구: RViz2
 - 로봇과 PC가 동일한 로컬 네트워크에 연결되어 있어야 합니다.
@@ -49,7 +49,7 @@ TurtleBot3 (Raspberry Pi)         Remote PC
 
 **모든 터미널과 Raspberry Pi에서 ROS_DOMAIN_ID를 동일하게 설정해야 합니다.** 다른 실습 조가 있다면 강사가 지정한 번호를 사용하세요.
 
-새 터미널을 열 때마다 ROS 2 환경을 불러옵니다. TurtleBot3 패키지를 소스로 빌드한 경우, 자신의 워크스페이스도 불러와야 합니다.
+새 터미널을 열 때마다 ROS2 환경을 불러옵니다. TurtleBot3 패키지를 소스로 빌드한 경우, 자신의 워크스페이스도 불러와야 합니다.
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -87,7 +87,7 @@ export TURTLEBOT3_MODEL=burger
 ros2 launch turtlebot3_bringup robot.launch.py
 ```
 
-Bringup은 로봇의 모터와 LiDAR 등을 초기화하고 센서 데이터를 ROS 2로 전달합니다. 이미 동일한 환경에서 Bringup을 실행 중이면 다시 실행하지 않아도 됩니다.
+Bringup은 로봇의 모터와 LiDAR 등을 초기화하고 센서 데이터를 ROS2로 전달합니다. 이미 동일한 환경에서 Bringup을 실행 중이면 다시 실행하지 않아도 됩니다.
 
 **실행 중인 터미널은 종료하지 마세요.**
 
@@ -294,7 +294,7 @@ TurtleBot3의 지도는 2차원 점유 격자 지도(Occupancy Grid Map)입니�
 ros2 pkg list | grep -E 'turtlebot3_cartographer|turtlebot3_teleop|nav2_map_server'
 ```
 
-ROS 2 통신 설정 확인:
+ROS2 통신 설정 확인:
 
 ```bash
 echo "$ROS_DOMAIN_ID"
