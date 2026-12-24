@@ -345,7 +345,7 @@ ros2 pkg prefix --share turtlebot3_cartographer
 
 
 
-# 06. TurtleBot3 SLAM
+# 06. TurtleBot3 SLAM [요약본]
 
 SLAM(Simultaneous Localization and Mapping)은 로봇이 자신의 위치를 추정하면서 주변 환경의 지도를 생성하는 기술입니다.
 
