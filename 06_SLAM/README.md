@@ -134,7 +134,7 @@ ros2 topic echo /odom --once
 
 ## 5. SLAM 실행
 
-### 터미널 2 — Remote PC (계속 사용)
+### 터미널 2 — Remote PC (노트북)
 
 Cartographer SLAM 노드를 실행합니다.
 
@@ -157,7 +157,7 @@ RViz2가 열리지 않는다면 새 터미널에서 같은 ROS 환경을 설정�
 
 ## 6. 키보드로 로봇 조작하기
 
-### 터미널 3 — Remote PC
+### 터미널 3 — Remote PC (노트북)
 ![TurtleBot3 지도생성](./images/create_map.jpg)
 
 새 터미널을 열고 키보드 제어 노드를 실행합니다.
