@@ -80,12 +80,11 @@ ssh ubuntu@"$ROBOT_IP"
 SSH 접속이 완료되면 **Raspberry Pi 터미널에서** 다음 명령어를 실행합니다.
 
 ```bash
-source /opt/ros/humble/setup.bash
-if [ -f ~/turtlebot3_ws/install/setup.bash ]; then
-    source ~/turtlebot3_ws/install/setup.bash
-fi
 export ROS_DOMAIN_ID=30
 export TURTLEBOT3_MODEL=waffle
+```
+
+```bash
 ros2 launch turtlebot3_bringup robot.launch.py
 ```
 
@@ -100,12 +99,11 @@ Bringup은 로봇의 모터와 LiDAR 등을 초기화하고 센서 데이터를 
 새 터미널을 열고 다음 명령어를 실행합니다.
 
 ```bash
-source /opt/ros/humble/setup.bash
-if [ -f ~/turtlebot3_ws/install/setup.bash ]; then
-    source ~/turtlebot3_ws/install/setup.bash
-fi
 export ROS_DOMAIN_ID=30
 export TURTLEBOT3_MODEL=waffle
+```
+
+```bash
 
 ros2 topic list
 ```
