@@ -233,12 +233,6 @@ ros2 run turtlebot3_teleop teleop_keyboard
 새 터미널에서 지도 저장 명령어를 실행합니다.
 
 ```bash
-source /opt/ros/humble/setup.bash
-if [ -f ~/turtlebot3_ws/install/setup.bash ]; then
-    source ~/turtlebot3_ws/install/setup.bash
-fi
-export ROS_DOMAIN_ID=30
-
 mkdir -p ~/map
 ros2 run nav2_map_server map_saver_cli -f ~/map/map
 ```
