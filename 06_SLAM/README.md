@@ -64,6 +64,8 @@ export TURTLEBOT3_MODEL=burger
 
 ## 3. TurtleBot3 실행 (Bringup)
 
+![TurtleBot3 로봇](./images/map.jpg)
+
 ### 터미널 1 — Raspberry Pi 접속
 
 Remote PC에서 터미널을 열고(`Ctrl + Alt + T`) Raspberry Pi의 IP 주소를 입력합니다.
