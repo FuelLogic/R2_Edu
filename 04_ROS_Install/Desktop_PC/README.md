@@ -40,7 +40,7 @@ ROS2를 설치하기 전에 UTF-8 문자 인코딩이 설정되어 있는지 확
 locale
 ```
 
-이미 `en_US.UTF-8`, `ko_KR.UTF-8` 등 UTF-8 로케일이 정상적으로 설정되어 있다면 2단계로 이동해도 됩니다. 그렇지 않은 경우 아래 명령어를 순서대로 실행합니다. 다음 예제는 미국 영어 로케일을 설정합니다.
+이미 `en_US.UTF-8`, `ko_KR.UTF-8` 등 UTF-8 Locale이 정상적으로 설정되어 있다면 2단계로 이동해도 됩니다. 그렇지 않은 경우 아래 명령어를 순서대로 실행합니다.
 
 APT 패키지 목록을 갱신합니다.
 
@@ -48,19 +48,19 @@ APT 패키지 목록을 갱신합니다.
 sudo apt update
 ```
 
-로케일 관리 패키지를 설치합니다.
+Locale 관리 패키지를 설치합니다.
 
 ```bash
 sudo apt install locales
 ```
 
-UTF-8 로케일을 생성합니다.
+UTF-8 Locale을 생성합니다.
 
 ```bash
 sudo locale-gen en_US en_US.UTF-8
 ```
 
-시스템의 기본 로케일을 설정합니다.
+시스템의 기본 Locale을 설정합니다.
 
 ```bash
 sudo update-locale LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
