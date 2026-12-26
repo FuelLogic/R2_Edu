@@ -32,7 +32,7 @@ dpkg --print-architecture
 
 일반적인 Intel 또는 AMD 기반 PC는 `amd64`로 표시됩니다.
 
-## 1. 로케일(Locale) 설정
+## 1. Locale 설정
 
 ROS2를 설치하기 전에 UTF-8 문자 인코딩이 설정되어 있는지 확인합니다.
 
