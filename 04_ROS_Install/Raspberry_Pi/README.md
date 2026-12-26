@@ -3,7 +3,7 @@
 # Raspberry Pi 설치 및 환경 구성
 
 본 문서는 TurtleBot3에 사용되는 Raspberry Pi 4의
-운영체제 설치, ROS 2 설치 및 로봇 구동 환경 구성
+운영체제 설치, ROS2 설치 및 로봇 구동 환경 구성
 과정을 안내합니다.
 
 ## 시스템 구성
@@ -11,7 +11,7 @@
 | 장치 | 운영체제 | 역할 |
 | --- | --- | --- |
 | Remote PC | Ubuntu Desktop 22.04 | OS 이미지 기록 및 원격 제어 |
-| Raspberry Pi 4 | Ubuntu Server 22.04 | ROS 2 노드 실행 및 로봇 제어 |
+| Raspberry Pi 4 | Ubuntu Server 22.04 | ROS2 노드 실행 및 로봇 제어 |
 
 ## 설치 순서
 
@@ -25,10 +25,10 @@ Imager를 사용하여 Ubuntu Server를 기록합니다.
 
 - [Ubuntu Server 설치 가이드](./01_OS_Install/README.md)
 
-### 2. ROS 2 Humble 설치 (Raspberry Pi)
+### 2. ROS2 Humble 설치 (Raspberry Pi)
 
 Remote PC에서 SSH를 통해 Raspberry Pi에 접속한 후
-ROS 2 Humble 및 필요한 패키지를 설치합니다.
+ROS2 Humble 및 필요한 패키지를 설치합니다.
 
 ### 3. TurtleBot3 구동 환경 설정 (Raspberry Pi)
 
